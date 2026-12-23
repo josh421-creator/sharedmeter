@@ -19,6 +19,7 @@ struct Unit {
 };
 
 std::vector<std::string> parse_csv_row(std::string_view line) {
+    if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
     std::vector<std::string> fields;
     std::string field;
     bool quoted = false;
