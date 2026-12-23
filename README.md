@@ -27,6 +27,10 @@ cmake --build build
 - Assigns any rounding remainder deterministically
 - Produces a CSV breakdown suitable for review
 
+## Rattle exploration
+
+An experimental Rattle Rust-dialect allocation companion is in [`rattle/`](rattle/README.md). It is an educational research-preview example and does not claim a formal proof of billing correctness.
+
 ## Status
 
 Early starter. It does not handle tariffs, taxes, fixed charges, or meter rollover. Confirm the allocation rules with the people sharing the bill.
