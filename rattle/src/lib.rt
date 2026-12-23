@@ -1,0 +1,44 @@
+#![dialect(Rust)]
+
+// Research-preview companion to the C++ SharedMeter implementation.
+// Uses exact integer cents and a deterministic largest-remainder allocation.
+pub fn allocate_cents(total_cents: u64, usage: &[u64]) -> Result<Vec<u64>, &'static str> {
+    if usage.is_empty() {
+        return if total_cents == 0 { Ok(Vec::new()) } else { Err("no units to allocate") };
+    }
+
+    let total_usage: u128 = usage.iter().map(|value| u128::from(*value)).sum();
+    if total_usage == 0 {
+        return if total_cents == 0 {
+            Ok(vec![0; usage.len()])
+        } else {
+            Err("cannot allocate a non-zero bill across zero usage")
+        };
+    }
+
+    let mut shares = Vec::with_capacity(usage.len());
+    let mut remainders = Vec::with_capacity(usage.len());
+    let mut allocated = 0_u64;
+
+    for value in usage {
+        let numerator = u128::from(total_cents) * u128::from(*value);
+        let share = (numerator / total_usage) as u64;
+        shares.push(share);
+        remainders.push(numerator % total_usage);
+        allocated += share;
+    }
+
+    let mut order: Vec<usize> = (0..usage.len()).collect();
+    order.sort_by(|left, right| {
+        remainders[*right]
+            .cmp(&remainders[*left])
+            .then_with(|| left.cmp(right))
+    });
+
+    let leftover_cents = total_cents - allocated;
+    for index in order.iter().take(leftover_cents as usize) {
+        shares[*index] += 1;
+    }
+
+    Ok(shares)
+}
